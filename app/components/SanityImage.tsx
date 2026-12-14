@@ -17,7 +17,11 @@ type Props = Omit<WrapperProps<'img'>, 'id' | 'hotspot' | 'crop' | 'alt'> & {
   alt?: string
 }
 
-export default function SanityImage({value, alt, ...props}: Props) {
+/**
+ * Every image is served from Sanity's CDN as WebP (quality 80), resized for each screen width.
+ * Fixed width + height with mode="cover" crops to that shape around the hotspot set in the Studio.
+ */
+export default function SanityImage({value, alt, queryParams, ...props}: Props) {
   const ref = value?.asset?._id || value?.asset?._ref
   if (!ref) return null
   return (
@@ -27,6 +31,7 @@ export default function SanityImage({value, alt, ...props}: Props) {
       alt={alt ?? value?.alt ?? ''}
       hotspot={value?.hotspot ?? undefined}
       crop={value?.crop ?? undefined}
+      queryParams={{fm: 'webp', q: 80, ...queryParams}}
       {...props}
     />
   )

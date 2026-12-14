@@ -6,7 +6,7 @@ import {dataset, projectId, studioUrl} from '@/sanity/lib/api'
 const builder = createImageUrlBuilder({projectId, dataset})
 
 export function urlForImage(source: SanityImageSource) {
-  return builder.image(source).auto('format')
+  return builder.image(source).format('webp').quality(80)
 }
 
 type DataAttributeConfig = CreateDataAttributeProps &

@@ -52,7 +52,7 @@ export function buildMetadata({
     | undefined
   const ogImage =
     shareImage && (shareImage as {asset?: unknown}).asset
-      ? urlForImage(shareImage).width(1200).height(630).fit('crop').url()
+      ? urlForImage(shareImage).width(1200).height(630).fit('crop').format('jpg').url()
       : undefined
 
   return {
