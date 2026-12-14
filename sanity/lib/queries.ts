@@ -66,6 +66,13 @@ const sections = /* groq */ `sections[]{
     "items": *[_type == "beforeAfter" && defined(before.asset) && defined(after.asset) && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]
       | order(coalesce(completedDate, _createdAt) desc)${beforeAfterCard}
   },
+  _type == "faqSection" => {
+    ...,
+    "items": select(
+      count(items) > 0 => items[]->{"_key": _id, question, answer},
+      *[_type == "faq"] | order(orderRank asc, question asc){"_key": _id, question, answer}
+    )
+  },
   _type == "reviewGridSection" => {
     ...,
     "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc)${reviewCard}
@@ -106,7 +113,7 @@ export const serviceQuery = defineQuery(`*[_type == "service" && slug.current ==
   _id, _type, name, heading, intro, "slug": slug.current,
   heroImage${image},
   body${richText},
-  faqs[]{_key, question, answer},
+  "faqs": faqs[]->{"_key": _id, question, answer},
   "related": select(
     count(related) > 0 => related[]->{name, "slug": slug.current, shortDescription, cardImage${image}},
     *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage${image}}
