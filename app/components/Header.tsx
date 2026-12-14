@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import Icon from '@/app/components/Icon'
+import NavAutoClose from '@/app/components/NavAutoClose'
 import SanityImage from '@/app/components/SanityImage'
 import SmartLink from '@/app/components/SmartLink'
 import {formatPhoneHref, type Settings} from '@/app/components/types'
@@ -11,7 +12,10 @@ export default function Header({settings}: {settings: Settings | null}) {
   const name = settings?.businessName || 'Texas Reglazing'
 
   return (
-    <header className="sticky top-0 z-50 border-b border-navy-100 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+    <header
+      data-site-header
+      className="sticky top-0 z-50 border-b border-navy-100 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75"
+    >
       <div className="container flex h-18 items-center justify-between gap-3 py-3">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${name} home`}>
           {settings?.logo?.asset ? (
@@ -31,7 +35,7 @@ export default function Header({settings}: {settings: Settings | null}) {
         <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-1 whitespace-nowrap text-[15px] font-medium text-navy-700">
             {nav.map((item) => (
-              <li key={item._key} className="group relative">
+              <li key={item._key} data-nav-item className="group relative">
                 <SmartLink
                   href={item.link?.href}
                   className="flex items-center gap-1 rounded-full px-3 py-2 hover:bg-navy-50 hover:text-navy-950"
@@ -40,7 +44,7 @@ export default function Header({settings}: {settings: Settings | null}) {
                   {item.children?.length ? <Icon name="chevron" className="h-4 w-4" /> : null}
                 </SmartLink>
                 {item.children?.length ? (
-                  <ul className="invisible absolute left-0 top-full min-w-60 translate-y-1 rounded-2xl bg-white p-2 opacity-0 shadow-card ring-1 ring-navy-100 transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <ul className="invisible absolute left-0 top-full min-w-60 translate-y-1 rounded-2xl bg-white p-2 opacity-0 shadow-card ring-1 ring-navy-100 transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-data-[closed=true]:invisible! group-data-[closed=true]:opacity-0!">
                     {item.children.map((c) => (
                       <li key={c._key}>
                         <SmartLink
@@ -68,7 +72,10 @@ export default function Header({settings}: {settings: Settings | null}) {
               {phone}
             </a>
           )}
-          <Link href="/quote/" className="btn btn-primary whitespace-nowrap px-4 py-2.5 sm:px-5 sm:py-3">
+          <Link
+            href="/quote/"
+            className="btn btn-primary whitespace-nowrap px-4 py-2.5 sm:px-5 sm:py-3"
+          >
             Free Quote
           </Link>
           {/* Mobile menu: works without JavaScript */}
@@ -109,6 +116,7 @@ export default function Header({settings}: {settings: Settings | null}) {
           </details>
         </div>
       </div>
+      <NavAutoClose />
     </header>
   )
 }
