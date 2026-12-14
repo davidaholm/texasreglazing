@@ -53,6 +53,7 @@ export default async function CityPage({params}: Props) {
       heroImage={data.heroImage}
       template={template}
       reviews={data.reviews}
+      beforeAfters={data.beforeAfters}
       settings={settings}
     />
   )

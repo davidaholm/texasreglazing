@@ -1,6 +1,7 @@
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 
+import {BeforeAfterGrid} from '@/app/components/BeforeAfterCard'
 import Breadcrumbs from '@/app/components/Breadcrumbs'
 import FaqList from '@/app/components/FaqList'
 import PortableText from '@/app/components/PortableText'
@@ -147,6 +148,15 @@ export default async function RootSlugPage({params}: Props) {
           <div className="container max-w-3xl">
             <h2 className="mb-10 text-center text-3xl font-bold sm:text-4xl">F.A.Q.</h2>
             <FaqList items={service.faqs} />
+          </div>
+        </section>
+      ) : null}
+
+      {service.beforeAfters?.length ? (
+        <section className="bg-porcelain py-20">
+          <div className="container">
+            <h2 className="mb-10 text-3xl font-bold">{service.name} before and after</h2>
+            <BeforeAfterGrid items={service.beforeAfters} />
           </div>
         </section>
       ) : null}

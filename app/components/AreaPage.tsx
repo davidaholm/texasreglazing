@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Breadcrumbs, {type Crumb} from '@/app/components/Breadcrumbs'
 import PortableText from '@/app/components/PortableText'
 import QuoteBlock from '@/app/components/QuoteBlock'
+import {BeforeAfterGrid, type BeforeAfterValue} from '@/app/components/BeforeAfterCard'
 import ReviewCard from '@/app/components/ReviewCard'
 import SanityImage from '@/app/components/SanityImage'
 import type {ReviewCardValue, Settings} from '@/app/components/types'
@@ -33,6 +34,7 @@ export default function AreaPage({
   towns,
   countySlug,
   reviews,
+  beforeAfters,
   settings,
 }: {
   area: string
@@ -43,6 +45,7 @@ export default function AreaPage({
   towns?: {_id: string; name?: string | null; slug?: string | null}[] | null
   countySlug?: string
   reviews?: ReviewCardValue[] | null
+  beforeAfters?: BeforeAfterValue[] | null
   settings: Settings | null
 }) {
   const image = heroImage?.asset ? heroImage : template?.areaHeroImage
@@ -147,6 +150,15 @@ export default function AreaPage({
         <div className="container max-w-3xl py-16">
           <PortableText value={fillBlocks(template.areaBody, area)} />
         </div>
+      ) : null}
+
+      {beforeAfters?.length ? (
+        <section className="bg-porcelain py-16">
+          <div className="container">
+            <h2 className="mb-8 text-3xl font-bold">Before and after in {area}</h2>
+            <BeforeAfterGrid items={beforeAfters} />
+          </div>
+        </section>
       ) : null}
 
       {reviews?.length ? (

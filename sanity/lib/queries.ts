@@ -36,6 +36,11 @@ const reviewCard = /* groq */ `{
   "services": services[]->name
 }`
 
+const beforeAfterCard = /* groq */ `{
+  _id, title, cityName, before${image}, after${image}, image${image},
+  "town": city->name
+}`
+
 const sections = /* groq */ `sections[]{
   ...,
   _type == "heroSection" => {..., image${image}, buttons[]${button}},
@@ -55,6 +60,11 @@ const sections = /* groq */ `sections[]{
       count(reviews) > 0 => reviews[]->${reviewCard},
       *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]${reviewCard}
     )
+  },
+  _type == "beforeAfterGridSection" => {
+    ...,
+    "items": *[_type == "beforeAfter" && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]
+      | order(coalesce(completedDate, _createdAt) desc)${beforeAfterCard}
   },
   _type == "reviewGridSection" => {
     ...,
@@ -102,6 +112,7 @@ export const serviceQuery = defineQuery(`*[_type == "service" && slug.current ==
     *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage${image}}
   ),
   "reviews": *[_type == "review" && ^._id in services[]._ref] | order(reviewDate desc)[0...3]${reviewCard},
+  "beforeAfters": *[_type == "beforeAfter" && ^._id in services[]._ref] | order(coalesce(completedDate, _createdAt) desc)[0...6]${beforeAfterCard},
   ${seo}
 }`)
 
@@ -123,7 +134,8 @@ export const cityQuery =
   defineQuery(`*[_type == "city" && slug.current == $city && county->slug.current == $county][0]{
   _id, _type, name, "slug": slug.current, customIntro${richText}, heroImage${image}, ${seo},
   "county": county->{name, "slug": slug.current},
-  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]${reviewCard}
+  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]${reviewCard},
+  "beforeAfters": *[_type == "beforeAfter" && (city._ref == ^._id || cityName match ^.name)] | order(coalesce(completedDate, _createdAt) desc)[0...6]${beforeAfterCard}
 }`)
 
 /** Shared copy for county/town pages, from Site Settings. */

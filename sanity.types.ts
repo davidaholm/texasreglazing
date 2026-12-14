@@ -81,21 +81,33 @@ export type TestimonialsSection = {
   }>
 }
 
+export type ServiceReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'service'
+}
+
+export type BeforeAfterGridSection = {
+  _type: 'beforeAfterGridSection'
+  heading?: string
+  intro?: string
+  services?: Array<
+    {
+      _key: string
+    } & ServiceReference
+  >
+  limit?: number
+}
+
 export type GallerySection = {
   _type: 'gallerySection'
   heading?: string
   intro?: string
   items?: Array<
-    | {
-        before: AltImage
-        after: AltImage
-        caption?: string
-        _type: 'beforeAfter'
-        _key: string
-      }
-    | ({
-        _key: string
-      } & AltImage)
+    {
+      _key: string
+    } & AltImage
   >
 }
 
@@ -116,13 +128,6 @@ export type FeaturesSection = {
     _type: 'feature'
     _key: string
   }>
-}
-
-export type ServiceReference = {
-  _ref: string
-  _type: 'reference'
-  _weak?: boolean
-  [internalGroqTypeReferenceTo]?: 'service'
 }
 
 export type ServiceCardsSection = {
@@ -289,6 +294,26 @@ export type Redirect = {
   permanent?: boolean
 }
 
+export type BeforeAfter = {
+  _id: string
+  _type: 'beforeAfter'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  title: string
+  before?: AltImage
+  after?: AltImage
+  image?: AltImage
+  cityName?: string
+  city?: CityReference
+  services?: Array<
+    {
+      _key: string
+    } & ServiceReference
+  >
+  completedDate?: string
+}
+
 export type Review = {
   _id: string
   _type: 'review'
@@ -380,6 +405,9 @@ export type Page = {
       } & GallerySection)
     | ({
         _key: string
+      } & BeforeAfterGridSection)
+    | ({
+        _key: string
       } & TestimonialsSection)
     | ({
         _key: string
@@ -424,6 +452,9 @@ export type HomePage = {
     | ({
         _key: string
       } & GallerySection)
+    | ({
+        _key: string
+      } & BeforeAfterGridSection)
     | ({
         _key: string
       } & TestimonialsSection)
@@ -809,10 +840,11 @@ export type AllSanitySchemaTypes =
   | ReviewGridSection
   | ReviewReference
   | TestimonialsSection
+  | ServiceReference
+  | BeforeAfterGridSection
   | GallerySection
   | RichTextSection
   | FeaturesSection
-  | ServiceReference
   | ServiceCardsSection
   | HeroSection
   | FaqItem
@@ -827,6 +859,7 @@ export type AllSanitySchemaTypes =
   | AltImage
   | Seo
   | Redirect
+  | BeforeAfter
   | Review
   | City
   | Slug
@@ -974,12 +1007,81 @@ export type SettingsQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: homePageQuery
-// Query: *[_type == "homePage" && _id == "homePage"][0]{_id, _type, title, sections[]{  ...,  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "richTextSection" => {..., body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}},  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},  _type == "serviceCardsSection" => {    ...,    "services": select(      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}    )  },  _type == "testimonialsSection" => {    ...,    "reviews": select(      count(reviews) > 0 => reviews[]->{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}    )  },  _type == "reviewGridSection" => {    ...,    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}  },  _type == "serviceAreaSection" => {    ...,    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {      _id, name, "slug": slug.current,      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}    }  }}, seo{title, description, canonical, noIndex, image}}
+// Query: *[_type == "homePage" && _id == "homePage"][0]{_id, _type, title, sections[]{  ...,  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "richTextSection" => {..., body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}},  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},  _type == "serviceCardsSection" => {    ...,    "services": select(      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}    )  },  _type == "testimonialsSection" => {    ...,    "reviews": select(      count(reviews) > 0 => reviews[]->{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}    )  },  _type == "beforeAfterGridSection" => {    ...,    "items": *[_type == "beforeAfter" && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]      | order(coalesce(completedDate, _createdAt) desc){  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},  "town": city->name}  },  _type == "reviewGridSection" => {    ...,    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}  },  _type == "serviceAreaSection" => {    ...,    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {      _id, name, "slug": slug.current,      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}    }  }}, seo{title, description, canonical, noIndex, image}}
 export type HomePageQueryResult = {
   _id: 'homePage'
   _type: 'homePage'
   title: string | null
   sections: Array<
+    | {
+        _key: string
+        _type: 'beforeAfterGridSection'
+        heading?: string
+        intro?: string
+        services?: Array<
+          {
+            _key: string
+          } & ServiceReference
+        >
+        limit?: number
+        items: Array<{
+          _id: string
+          title: string
+          cityName: string | null
+          before: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          after: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          image: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          town: string | null
+        }>
+      }
     | {
         _key: string
         _type: 'ctaSection'
@@ -1025,67 +1127,26 @@ export type HomePageQueryResult = {
         _type: 'gallerySection'
         heading?: string
         intro?: string
-        items: Array<
-          | {
-              _key: string
-              _type: 'altImage'
-              asset: {
-                _id: string
-                url: string
-                metadata: {
-                  lqip: string | null
-                  dimensions: SanityImageDimensions | null
-                } | null
-              } | null
-              media?: unknown
-              hotspot?: SanityImageHotspot
-              crop?: SanityImageCrop
-              alt?: string
-              caption?: string
-              legacyUrl?: string
-              before: null
-              after: null
-            }
-          | {
-              before: {
-                _type: 'altImage'
-                asset: {
-                  _id: string
-                  url: string
-                  metadata: {
-                    lqip: string | null
-                    dimensions: SanityImageDimensions | null
-                  } | null
-                } | null
-                media?: unknown
-                hotspot?: SanityImageHotspot
-                crop?: SanityImageCrop
-                alt?: string
-                caption?: string
-                legacyUrl?: string
-              }
-              after: {
-                _type: 'altImage'
-                asset: {
-                  _id: string
-                  url: string
-                  metadata: {
-                    lqip: string | null
-                    dimensions: SanityImageDimensions | null
-                  } | null
-                } | null
-                media?: unknown
-                hotspot?: SanityImageHotspot
-                crop?: SanityImageCrop
-                alt?: string
-                caption?: string
-                legacyUrl?: string
-              }
-              caption?: string
-              _type: 'beforeAfter'
-              _key: string
-            }
-        > | null
+        items: Array<{
+          _key: string
+          _type: 'altImage'
+          asset: {
+            _id: string
+            url: string
+            metadata: {
+              lqip: string | null
+              dimensions: SanityImageDimensions | null
+            } | null
+          } | null
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          caption?: string
+          legacyUrl?: string
+          before: null
+          after: null
+        }> | null
       }
     | {
         _key: string
@@ -1354,13 +1415,82 @@ export type HomePageQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: pageQuery
-// Query: *[_type == "page" && slug.current == $slug][0]{  _id, _type, title, "slug": slug.current, sections[]{  ...,  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "richTextSection" => {..., body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}},  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},  _type == "serviceCardsSection" => {    ...,    "services": select(      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}    )  },  _type == "testimonialsSection" => {    ...,    "reviews": select(      count(reviews) > 0 => reviews[]->{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}    )  },  _type == "reviewGridSection" => {    ...,    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}  },  _type == "serviceAreaSection" => {    ...,    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {      _id, name, "slug": slug.current,      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}    }  }}, seo{title, description, canonical, noIndex, image}}
+// Query: *[_type == "page" && slug.current == $slug][0]{  _id, _type, title, "slug": slug.current, sections[]{  ...,  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  _type == "richTextSection" => {..., body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}},  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},  _type == "serviceCardsSection" => {    ...,    "services": select(      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}    )  },  _type == "testimonialsSection" => {    ...,    "reviews": select(      count(reviews) > 0 => reviews[]->{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}    )  },  _type == "beforeAfterGridSection" => {    ...,    "items": *[_type == "beforeAfter" && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]      | order(coalesce(completedDate, _createdAt) desc){  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},  "town": city->name}  },  _type == "reviewGridSection" => {    ...,    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}  },  _type == "serviceAreaSection" => {    ...,    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {      _id, name, "slug": slug.current,      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}    }  }}, seo{title, description, canonical, noIndex, image}}
 export type PageQueryResult = {
   _id: string
   _type: 'page'
   title: string
   slug: string
   sections: Array<
+    | {
+        _key: string
+        _type: 'beforeAfterGridSection'
+        heading?: string
+        intro?: string
+        services?: Array<
+          {
+            _key: string
+          } & ServiceReference
+        >
+        limit?: number
+        items: Array<{
+          _id: string
+          title: string
+          cityName: string | null
+          before: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          after: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          image: {
+            _type: 'altImage'
+            asset: {
+              _id: string
+              url: string
+              metadata: {
+                lqip: string | null
+                dimensions: SanityImageDimensions | null
+              } | null
+            } | null
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            alt?: string
+            caption?: string
+            legacyUrl?: string
+          } | null
+          town: string | null
+        }>
+      }
     | {
         _key: string
         _type: 'ctaSection'
@@ -1406,67 +1536,26 @@ export type PageQueryResult = {
         _type: 'gallerySection'
         heading?: string
         intro?: string
-        items: Array<
-          | {
-              _key: string
-              _type: 'altImage'
-              asset: {
-                _id: string
-                url: string
-                metadata: {
-                  lqip: string | null
-                  dimensions: SanityImageDimensions | null
-                } | null
-              } | null
-              media?: unknown
-              hotspot?: SanityImageHotspot
-              crop?: SanityImageCrop
-              alt?: string
-              caption?: string
-              legacyUrl?: string
-              before: null
-              after: null
-            }
-          | {
-              before: {
-                _type: 'altImage'
-                asset: {
-                  _id: string
-                  url: string
-                  metadata: {
-                    lqip: string | null
-                    dimensions: SanityImageDimensions | null
-                  } | null
-                } | null
-                media?: unknown
-                hotspot?: SanityImageHotspot
-                crop?: SanityImageCrop
-                alt?: string
-                caption?: string
-                legacyUrl?: string
-              }
-              after: {
-                _type: 'altImage'
-                asset: {
-                  _id: string
-                  url: string
-                  metadata: {
-                    lqip: string | null
-                    dimensions: SanityImageDimensions | null
-                  } | null
-                } | null
-                media?: unknown
-                hotspot?: SanityImageHotspot
-                crop?: SanityImageCrop
-                alt?: string
-                caption?: string
-                legacyUrl?: string
-              }
-              caption?: string
-              _type: 'beforeAfter'
-              _key: string
-            }
-        > | null
+        items: Array<{
+          _key: string
+          _type: 'altImage'
+          asset: {
+            _id: string
+            url: string
+            metadata: {
+              lqip: string | null
+              dimensions: SanityImageDimensions | null
+            } | null
+          } | null
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          alt?: string
+          caption?: string
+          legacyUrl?: string
+          before: null
+          after: null
+        }> | null
       }
     | {
         _key: string
@@ -1735,7 +1824,7 @@ export type PageQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: serviceQuery
-// Query: *[_type == "service" && slug.current == $slug][0]{  _id, _type, name, heading, intro, "slug": slug.current,  heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}},  body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  faqs[]{_key, question, answer},  "related": select(    count(related) > 0 => related[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},    *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}  ),  "reviews": *[_type == "review" && ^._id in services[]._ref] | order(reviewDate desc)[0...3]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},  seo{title, description, canonical, noIndex, image}}
+// Query: *[_type == "service" && slug.current == $slug][0]{  _id, _type, name, heading, intro, "slug": slug.current,  heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}},  body[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}},  faqs[]{_key, question, answer},  "related": select(    count(related) > 0 => related[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},    *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}  ),  "reviews": *[_type == "review" && ^._id in services[]._ref] | order(reviewDate desc)[0...3]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},  "beforeAfters": *[_type == "beforeAfter" && ^._id in services[]._ref] | order(coalesce(completedDate, _createdAt) desc)[0...6]{  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},  "town": city->name},  seo{title, description, canonical, noIndex, image}}
 export type ServiceQueryResult = {
   _id: string
   _type: 'service'
@@ -1881,6 +1970,63 @@ export type ServiceQueryResult = {
       legacyUrl?: string
     } | null
     services: Array<string> | null
+  }>
+  beforeAfters: Array<{
+    _id: string
+    title: string
+    cityName: string | null
+    before: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    after: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    image: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    town: string | null
   }>
   seo: {
     title: string | null
@@ -2096,7 +2242,7 @@ export type CountyQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: cityQuery
-// Query: *[_type == "city" && slug.current == $city && county->slug.current == $county][0]{  _id, _type, name, "slug": slug.current, customIntro[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}, heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}, seo{title, description, canonical, noIndex, image},  "county": county->{name, "slug": slug.current},  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name}}
+// Query: *[_type == "city" && slug.current == $city && county->slug.current == $county][0]{  _id, _type, name, "slug": slug.current, customIntro[]{  ...,  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},  markDefs[]{..., _type == "link" => {  linkType,  openInNewTab,  "href": select(    linkType == "internal" => select(  internal->._type == "homePage" => "/",  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",  internal->._type == "review" => "/review/" + internal->.slug.current + "/",  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"),    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,    linkType == "quote" => "#quote",    href  )}}}, heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}, seo{title, description, canonical, noIndex, image},  "county": county->{name, "slug": slug.current},  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]{  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},  "services": services[]->name},  "beforeAfters": *[_type == "beforeAfter" && (city._ref == ^._id || cityName match ^.name)] | order(coalesce(completedDate, _createdAt) desc)[0...6]{  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},  "town": city->name}}
 export type CityQueryResult = {
   _id: string
   _type: 'city'
@@ -2213,6 +2359,63 @@ export type CityQueryResult = {
       legacyUrl?: string
     } | null
     services: Array<string> | null
+  }>
+  beforeAfters: Array<{
+    _id: string
+    title: string
+    cityName: string | null
+    before: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    after: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    image: {
+      _type: 'altImage'
+      asset: {
+        _id: string
+        url: string
+        metadata: {
+          lqip: string | null
+          dimensions: SanityImageDimensions | null
+        } | null
+      } | null
+      media?: unknown
+      hotspot?: SanityImageHotspot
+      crop?: SanityImageCrop
+      alt?: string
+      caption?: string
+      legacyUrl?: string
+    } | null
+    town: string | null
   }>
 } | null
 
@@ -2369,12 +2572,12 @@ import '@sanity/client'
 declare module '@sanity/client' {
   interface SanityQueries {
     '*[_type == "settings" && _id == "siteSettings"][0]{\n  ...,\n  logo{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "favicon": favicon.asset->{url, mimeType},\n  mainNav[]{_key, label, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}, children[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  footerLinks[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}},\n  "reviewStats": {\n    "count": count(*[_type == "review"]),\n    "average": math::avg(*[_type == "review"].rating)\n  },\n  "services": *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current}\n}': SettingsQueryResult
-    '*[_type == "homePage" && _id == "homePage"][0]{_id, _type, title, sections[]{\n  ...,\n  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "richTextSection" => {..., body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}},\n  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},\n  _type == "serviceCardsSection" => {\n    ...,\n    "services": select(\n      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n    )\n  },\n  _type == "testimonialsSection" => {\n    ...,\n    "reviews": select(\n      count(reviews) > 0 => reviews[]->{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n    )\n  },\n  _type == "reviewGridSection" => {\n    ...,\n    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n  },\n  _type == "serviceAreaSection" => {\n    ...,\n    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {\n      _id, name, "slug": slug.current,\n      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}\n    }\n  }\n}, seo{title, description, canonical, noIndex, image}}': HomePageQueryResult
-    '*[_type == "page" && slug.current == $slug][0]{\n  _id, _type, title, "slug": slug.current, sections[]{\n  ...,\n  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "richTextSection" => {..., body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}},\n  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},\n  _type == "serviceCardsSection" => {\n    ...,\n    "services": select(\n      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n    )\n  },\n  _type == "testimonialsSection" => {\n    ...,\n    "reviews": select(\n      count(reviews) > 0 => reviews[]->{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n    )\n  },\n  _type == "reviewGridSection" => {\n    ...,\n    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n  },\n  _type == "serviceAreaSection" => {\n    ...,\n    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {\n      _id, name, "slug": slug.current,\n      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}\n    }\n  }\n}, seo{title, description, canonical, noIndex, image}\n}': PageQueryResult
-    '*[_type == "service" && slug.current == $slug][0]{\n  _id, _type, name, heading, intro, "slug": slug.current,\n  heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n},\n  faqs[]{_key, question, answer},\n  "related": select(\n    count(related) > 0 => related[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n    *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n  ),\n  "reviews": *[_type == "review" && ^._id in services[]._ref] | order(reviewDate desc)[0...3]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n  seo{title, description, canonical, noIndex, image}\n}': ServiceQueryResult
+    '*[_type == "homePage" && _id == "homePage"][0]{_id, _type, title, sections[]{\n  ...,\n  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "richTextSection" => {..., body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}},\n  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},\n  _type == "serviceCardsSection" => {\n    ...,\n    "services": select(\n      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n    )\n  },\n  _type == "testimonialsSection" => {\n    ...,\n    "reviews": select(\n      count(reviews) > 0 => reviews[]->{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n    )\n  },\n  _type == "beforeAfterGridSection" => {\n    ...,\n    "items": *[_type == "beforeAfter" && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]\n      | order(coalesce(completedDate, _createdAt) desc){\n  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "town": city->name\n}\n  },\n  _type == "reviewGridSection" => {\n    ...,\n    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n  },\n  _type == "serviceAreaSection" => {\n    ...,\n    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {\n      _id, name, "slug": slug.current,\n      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}\n    }\n  }\n}, seo{title, description, canonical, noIndex, image}}': HomePageQueryResult
+    '*[_type == "page" && slug.current == $slug][0]{\n  _id, _type, title, "slug": slug.current, sections[]{\n  ...,\n  _type == "heroSection" => {..., image{..., asset->{_id, url, metadata {lqip, dimensions}}}, buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "ctaSection" => {..., buttons[]{_key, label, style, "link": link{\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}},\n  _type == "richTextSection" => {..., body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}},\n  _type == "gallerySection" => {..., items[]{..., _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}}, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}}},\n  _type == "serviceCardsSection" => {\n    ...,\n    "services": select(\n      count(services) > 0 => services[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n      *[_type == "service" && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n    )\n  },\n  _type == "testimonialsSection" => {\n    ...,\n    "reviews": select(\n      count(reviews) > 0 => reviews[]->{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n      *[_type == "review" && rating == 5] | order(reviewDate desc)[0...6]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n    )\n  },\n  _type == "beforeAfterGridSection" => {\n    ...,\n    "items": *[_type == "beforeAfter" && (count(coalesce(^.services, [])) == 0 || references(^.services[]._ref))]\n      | order(coalesce(completedDate, _createdAt) desc){\n  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "town": city->name\n}\n  },\n  _type == "reviewGridSection" => {\n    ...,\n    "reviews": *[_type == "review" && defined(slug.current)] | order(reviewDate desc){\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n  },\n  _type == "serviceAreaSection" => {\n    ...,\n    "counties": *[_type == "county" && defined(slug.current)] | order(name asc) {\n      _id, name, "slug": slug.current,\n      "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}\n    }\n  }\n}, seo{title, description, canonical, noIndex, image}\n}': PageQueryResult
+    '*[_type == "service" && slug.current == $slug][0]{\n  _id, _type, name, heading, intro, "slug": slug.current,\n  heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n},\n  faqs[]{_key, question, answer},\n  "related": select(\n    count(related) > 0 => related[]->{name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}},\n    *[_type == "service" && slug.current != $slug && defined(slug.current)] | order(orderRank asc) {name, "slug": slug.current, shortDescription, cardImage{..., asset->{_id, url, metadata {lqip, dimensions}}}}\n  ),\n  "reviews": *[_type == "review" && ^._id in services[]._ref] | order(reviewDate desc)[0...3]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n  "beforeAfters": *[_type == "beforeAfter" && ^._id in services[]._ref] | order(coalesce(completedDate, _createdAt) desc)[0...6]{\n  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "town": city->name\n},\n  seo{title, description, canonical, noIndex, image}\n}': ServiceQueryResult
     '*[_type == "review" && slug.current == $slug][0]{\n  _id, _type, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  photos[]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  body[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n},\n  "services": services[]->{name, "slug": slug.current},\n  "town": city->{name, "slug": slug.current, "county": county->slug.current},\n  seo{title, description, canonical, noIndex, image}\n}': ReviewQueryResult
     '*[_type == "county" && slug.current == $county][0]{\n  _id, _type, name, "slug": slug.current, customIntro[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}, heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}, seo{title, description, canonical, noIndex, image},\n  "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}\n}': CountyQueryResult
-    '*[_type == "city" && slug.current == $city && county->slug.current == $county][0]{\n  _id, _type, name, "slug": slug.current, customIntro[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}, heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}, seo{title, description, canonical, noIndex, image},\n  "county": county->{name, "slug": slug.current},\n  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n}\n}': CityQueryResult
+    '*[_type == "city" && slug.current == $city && county->slug.current == $county][0]{\n  _id, _type, name, "slug": slug.current, customIntro[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n}, heroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}, seo{title, description, canonical, noIndex, image},\n  "county": county->{name, "slug": slug.current},\n  "reviews": *[_type == "review" && (city._ref == ^._id || cityName match ^.name)] | order(reviewDate desc)[0...3]{\n  _id, title, "slug": slug.current, reviewDate, customerName, cityName, rating, source, quote,\n  "photo": photos[0]{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "services": services[]->name\n},\n  "beforeAfters": *[_type == "beforeAfter" && (city._ref == ^._id || cityName match ^.name)] | order(coalesce(completedDate, _createdAt) desc)[0...6]{\n  _id, title, cityName, before{..., asset->{_id, url, metadata {lqip, dimensions}}}, after{..., asset->{_id, url, metadata {lqip, dimensions}}}, image{..., asset->{_id, url, metadata {lqip, dimensions}}},\n  "town": city->name\n}\n}': CityQueryResult
     '*[_type == "settings" && _id == "siteSettings"][0]{\n  areaIntro, areaDescription,\n  areaServices[]{_key, heading, text, image{..., asset->{_id, url, metadata {lqip, dimensions}}}, "slug": service->slug.current},\n  areaBody[]{\n  ...,\n  _type == "altImage" => {..., asset->{_id, url, metadata {lqip, dimensions}}},\n  markDefs[]{..., _type == "link" => {\n  linkType,\n  openInNewTab,\n  "href": select(\n    linkType == "internal" => select(\n  internal->._type == "homePage" => "/",\n  internal->._type in ["page", "service"] => "/" + internal->.slug.current + "/",\n  internal->._type == "review" => "/review/" + internal->.slug.current + "/",\n  internal->._type == "county" => "/service-areas/" + internal->.slug.current + "/",\n  internal->._type == "city" => "/service-areas/" + internal->.county->slug.current + "/" + internal->.slug.current + "/"\n),\n    linkType == "phone" => "tel:" + *[_id == "siteSettings"][0].phone,\n    linkType == "quote" => "#quote",\n    href\n  )\n}}\n},\n  areaHeroImage{..., asset->{_id, url, metadata {lqip, dimensions}}}\n}': AreaTemplateQueryResult
     '*[_type in ["page", "service"] && defined(slug.current) && slug.current != "service-areas"]{"slug": slug.current}': RootSlugsQueryResult
     '*[_type == "review" && defined(slug.current)]{"slug": slug.current}': ReviewSlugsQueryResult

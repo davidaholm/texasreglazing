@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import BeforeAfterSlider from '@/app/components/BeforeAfterSlider'
+import {BeforeAfterGrid} from '@/app/components/BeforeAfterCard'
 import FaqList from '@/app/components/FaqList'
 import Icon from '@/app/components/Icon'
 import PortableText from '@/app/components/PortableText'
@@ -129,46 +129,37 @@ function RichText({s}: {s: SectionOf<'richTextSection'>}) {
 }
 
 function Gallery({s}: {s: SectionOf<'gallerySection'>}) {
-  const items = s.items ?? []
-  const pairs = items.filter((i) => i._type === 'beforeAfter')
-  const singles = items.filter((i) => i._type !== 'beforeAfter')
   return (
     <section className="py-20">
       <div className="container">
         <SectionHeading heading={s.heading} intro={s.intro} />
-        {pairs.length > 0 && (
-          <div className="mx-auto grid max-w-sm gap-8 sm:max-w-none sm:grid-cols-2 lg:grid-cols-3">
-            {pairs.map((item) =>
-              item._type === 'beforeAfter' ? (
-                <BeforeAfterSlider
-                  key={item._key}
-                  before={item.before}
-                  after={item.after}
-                  caption={item.caption}
-                />
-              ) : null,
-            )}
-          </div>
-        )}
-        {singles.length > 0 && (
-          <div className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${pairs.length ? 'mt-8' : ''}`}>
-            {singles.map((item) =>
-              item._type === 'altImage' ? (
-                <figure key={item._key} className="overflow-hidden rounded-3xl bg-navy-50">
-                  <SanityImage
-                    value={item}
-                    width={800}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="h-auto w-full"
-                  />
-                  {item.caption && (
-                    <figcaption className="p-4 text-sm text-navy-600">{item.caption}</figcaption>
-                  )}
-                </figure>
-              ) : null,
-            )}
-          </div>
-        )}
+        <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {s.items?.map((item) => (
+            <figure key={item._key} className="overflow-hidden rounded-3xl bg-navy-50">
+              <SanityImage
+                value={item}
+                width={800}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="h-auto w-full"
+              />
+              {item.caption && (
+                <figcaption className="p-4 text-sm text-navy-600">{item.caption}</figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function BeforeAfterList({s}: {s: SectionOf<'beforeAfterGridSection'>}) {
+  const items = s.limit ? s.items?.slice(0, s.limit) : s.items
+  return (
+    <section className="py-20">
+      <div className="container">
+        <SectionHeading heading={s.heading} intro={s.intro} />
+        <BeforeAfterGrid items={items} />
       </div>
     </section>
   )
@@ -323,6 +314,8 @@ export default function Sections({
             return <Features key={s._key} s={s} />
           case 'richTextSection':
             return <RichText key={s._key} s={s} />
+          case 'beforeAfterGridSection':
+            return <BeforeAfterList key={s._key} s={s} />
           case 'gallerySection':
             return <Gallery key={s._key} s={s} />
           case 'testimonialsSection':
