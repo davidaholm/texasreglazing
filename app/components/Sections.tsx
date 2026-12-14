@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import BeforeAfterSlider from '@/app/components/BeforeAfterSlider'
 import FaqList from '@/app/components/FaqList'
 import Icon from '@/app/components/Icon'
 import PortableText from '@/app/components/PortableText'
@@ -128,60 +129,46 @@ function RichText({s}: {s: SectionOf<'richTextSection'>}) {
 }
 
 function Gallery({s}: {s: SectionOf<'gallerySection'>}) {
+  const items = s.items ?? []
+  const pairs = items.filter((i) => i._type === 'beforeAfter')
+  const singles = items.filter((i) => i._type !== 'beforeAfter')
   return (
     <section className="py-20">
       <div className="container">
         <SectionHeading heading={s.heading} intro={s.intro} />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {s.items?.map((item) =>
-            item._type === 'beforeAfter' ? (
-              <figure
-                key={item._key}
-                className="overflow-hidden rounded-3xl bg-white ring-1 ring-navy-100"
-              >
-                <div className="grid grid-cols-2">
-                  {[
-                    ['Before', item.before],
-                    ['After', item.after],
-                  ].map(([label, img]) => (
-                    <div key={label as string} className="relative aspect-[3/4] bg-navy-50">
-                      {img && typeof img === 'object' && img.asset ? (
-                        <SanityImage
-                          value={img}
-                          width={400}
-                          height={530}
-                          mode="cover"
-                          sizes="(min-width: 1024px) 16vw, 50vw"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-                      <span className="absolute left-3 top-3 rounded-full bg-navy-950/80 px-3 py-1 text-xs font-semibold text-white">
-                        {label as string}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                {item.caption && (
-                  <figcaption className="p-4 text-sm text-navy-600">{item.caption}</figcaption>
-                )}
-              </figure>
-            ) : (
-              <figure key={item._key} className="overflow-hidden rounded-3xl bg-navy-50">
-                <SanityImage
-                  value={item}
-                  width={800}
-                  height={600}
-                  mode="cover"
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="aspect-[4/3] h-full w-full object-cover"
+        {pairs.length > 0 && (
+          <div className="grid gap-8 lg:grid-cols-2">
+            {pairs.map((item) =>
+              item._type === 'beforeAfter' ? (
+                <BeforeAfterSlider
+                  key={item._key}
+                  before={item.before}
+                  after={item.after}
+                  caption={item.caption}
                 />
-                {item.caption && (
-                  <figcaption className="p-4 text-sm text-navy-600">{item.caption}</figcaption>
-                )}
-              </figure>
-            ),
-          )}
-        </div>
+              ) : null,
+            )}
+          </div>
+        )}
+        {singles.length > 0 && (
+          <div className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${pairs.length ? 'mt-8' : ''}`}>
+            {singles.map((item) =>
+              item._type === 'altImage' ? (
+                <figure key={item._key} className="overflow-hidden rounded-3xl bg-navy-50">
+                  <SanityImage
+                    value={item}
+                    width={800}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="h-auto w-full"
+                  />
+                  {item.caption && (
+                    <figcaption className="p-4 text-sm text-navy-600">{item.caption}</figcaption>
+                  )}
+                </figure>
+              ) : null,
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

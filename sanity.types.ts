@@ -87,7 +87,7 @@ export type GallerySection = {
   intro?: string
   items?: Array<
     | {
-        before?: AltImage
+        before: AltImage
         after: AltImage
         caption?: string
         _type: 'beforeAfter'
@@ -1063,7 +1063,7 @@ export type HomePageQueryResult = {
                 alt?: string
                 caption?: string
                 legacyUrl?: string
-              } | null
+              }
               after: {
                 _type: 'altImage'
                 asset: {
@@ -1444,7 +1444,7 @@ export type PageQueryResult = {
                 alt?: string
                 caption?: string
                 legacyUrl?: string
-              } | null
+              }
               after: {
                 _type: 'altImage'
                 asset: {
