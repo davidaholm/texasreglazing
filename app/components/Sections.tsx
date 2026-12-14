@@ -137,7 +137,7 @@ function Gallery({s}: {s: SectionOf<'gallerySection'>}) {
       <div className="container">
         <SectionHeading heading={s.heading} intro={s.intro} />
         {pairs.length > 0 && (
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-sm gap-8 sm:max-w-none sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((item) =>
               item._type === 'beforeAfter' ? (
                 <BeforeAfterSlider

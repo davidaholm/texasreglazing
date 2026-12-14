@@ -14,7 +14,7 @@ export default function BeforeAfterSlider({
   before,
   after,
   caption,
-  sizes = '(min-width: 1024px) 50vw, 100vw',
+  sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
 }: {
   before: Img
   after: Img
@@ -24,8 +24,8 @@ export default function BeforeAfterSlider({
   const [pos, setPos] = useState(50)
   const id = useId()
   const imgProps = {
-    width: 1920,
-    height: 1080,
+    width: 1080,
+    height: 1920,
     mode: 'cover' as const,
     sizes,
     className: 'absolute inset-0 h-full w-full object-cover',
@@ -34,7 +34,7 @@ export default function BeforeAfterSlider({
 
   return (
     <figure className="overflow-hidden rounded-3xl bg-white ring-1 ring-navy-100">
-      <div className="relative aspect-video select-none overflow-hidden bg-navy-50">
+      <div className="relative aspect-[9/16] select-none overflow-hidden bg-navy-50">
         <SanityImage value={before} {...imgProps} />
         <div className="absolute inset-0" style={{clipPath: `inset(0 0 0 ${pos}%)`}}>
           <SanityImage value={after} {...imgProps} />
