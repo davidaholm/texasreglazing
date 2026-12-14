@@ -14,27 +14,36 @@ export default function BeforeAfterSlider({
   before,
   after,
   caption,
-  sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+  landscape = false,
+  sizes,
 }: {
   before: Img
   after: Img
   caption?: string | null
+  /** Landscape pairs are cropped 16:9 (1920 × 1080), portrait pairs 9:16 (1080 × 1920). */
+  landscape?: boolean
   sizes?: string
 }) {
   const [pos, setPos] = useState(50)
   const id = useId()
   const imgProps = {
-    width: 1080,
-    height: 1920,
+    width: landscape ? 1920 : 1080,
+    height: landscape ? 1080 : 1920,
     mode: 'cover' as const,
-    sizes,
+    sizes:
+      sizes ??
+      (landscape
+        ? '(min-width: 1024px) 75vw, 100vw'
+        : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'),
     className: 'absolute inset-0 h-full w-full object-cover',
     draggable: false,
   }
 
   return (
-    <figure className="overflow-hidden rounded-3xl bg-white ring-1 ring-navy-100">
-      <div className="relative aspect-[9/16] select-none overflow-hidden bg-navy-50">
+    <figure className="h-full overflow-hidden rounded-3xl bg-white ring-1 ring-navy-100">
+      <div
+        className={`relative select-none ${landscape ? 'aspect-video' : 'aspect-[9/16]'} overflow-hidden bg-navy-50`}
+      >
         <SanityImage value={before} {...imgProps} />
         <div className="absolute inset-0" style={{clipPath: `inset(0 0 0 ${pos}%)`}}>
           <SanityImage value={after} {...imgProps} />
@@ -54,7 +63,13 @@ export default function BeforeAfterSlider({
           style={{left: `${pos}%`}}
         >
           <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy-900 shadow-lg">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.5}>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
               <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
