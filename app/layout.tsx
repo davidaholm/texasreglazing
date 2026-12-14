@@ -16,8 +16,29 @@ import {getSettings} from '@/sanity/lib/fetch'
 import {SanityLive} from '@/sanity/lib/live'
 import {SITE_URL} from '@/sanity/lib/seo'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+/** Favicon from Site Settings. Raster images are cropped square and sized by the Sanity image CDN. */
+function faviconIcons(favicon: {url: string | null; mimeType: string | null} | null | undefined) {
+  if (!favicon?.url) return undefined
+  const {url, mimeType} = favicon
+  if (mimeType === 'image/svg+xml' || mimeType?.includes('icon')) {
+    return {icon: [{url, type: mimeType}], apple: undefined}
+  }
+  const sized = (size: number) => `${url}?w=${size}&h=${size}&fit=crop&fm=png`
+  return {
+    icon: [
+      {url: sized(32), sizes: '32x32', type: 'image/png'},
+      {url: sized(192), sizes: '192x192', type: 'image/png'},
+    ],
+    apple: [{url: sized(180), sizes: '180x180', type: 'image/png'}],
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings(false)
+  return {
+    metadataBase: new URL(SITE_URL),
+    icons: faviconIcons(settings?.favicon),
+  }
 }
 
 export const viewport: Viewport = {themeColor: '#121e2d'}

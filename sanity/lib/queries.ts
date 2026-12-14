@@ -74,6 +74,7 @@ const seo = /* groq */ `seo{title, description, canonical, noIndex, image}`
 export const settingsQuery = defineQuery(`*[_type == "settings" && _id == "siteSettings"][0]{
   ...,
   logo${image},
+  "favicon": favicon.asset->{url, mimeType},
   mainNav[]{_key, label, "link": link${link}, children[]${button}},
   footerLinks[]${button},
   "reviewStats": {
