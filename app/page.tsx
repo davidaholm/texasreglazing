@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getSettings(false),
   ])
   const home = data as HomePageQueryResult
-  // Home title is the suffix alone, as on WordPress: "Bathtub Refinishing and Tile Refinishing | Texas Reglazing"
+  // Title comes from the home page SEO field in the Studio; without one it is the site suffix alone.
   return buildMetadata({path: '/', seo: home?.seo, title: null, settings})
 }
 
