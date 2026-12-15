@@ -130,12 +130,15 @@ export const reviewQuery = defineQuery(`*[_type == "review" && slug.current == $
   body${richText},
   "services": services[]->{name, "slug": slug.current},
   "town": city->{name, "slug": slug.current, "county": county->slug.current},
+  "county": county->{name, "slug": slug.current},
   ${seo}
 }`)
 
 export const countyQuery = defineQuery(`*[_type == "county" && slug.current == $county][0]{
   _id, _type, name, "slug": slug.current, customIntro${richText}, heroImage${image}, ${seo},
-  "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current}
+  "towns": *[_type == "city" && county._ref == ^._id && defined(slug.current)] | order(name asc) {_id, name, "slug": slug.current},
+  // Reviews linked to this county first, then reviews from its towns.
+  "reviews": *[_type == "review" && (county._ref == ^._id || city->county._ref == ^._id)] | order(select(county._ref == ^._id => 1, 0) desc, reviewDate desc)[0...3]${reviewCard}
 }`)
 
 export const cityQuery =

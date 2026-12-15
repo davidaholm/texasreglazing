@@ -53,6 +53,7 @@ export default async function CountyPage({params}: Props) {
       heroImage={data.heroImage}
       template={template}
       towns={data.towns}
+      reviews={data.reviews}
       countySlug={county}
       settings={settings}
     />
