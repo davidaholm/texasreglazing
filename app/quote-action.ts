@@ -2,6 +2,29 @@
 
 export type QuoteState = {status: 'idle' | 'success' | 'error'; message?: string}
 
+/** Submissions sent sooner than this after the form appeared are treated as bots. */
+const MIN_FILL_MS = 3000
+
+/** Checks a Turnstile token with Cloudflare. Skipped (passes) when TURNSTILE_SECRET_KEY isn't set. */
+async function passesTurnstile(token: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY
+  if (!secret) return true
+  if (!token) return false
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({secret, response: token}),
+    })
+    const result = (await res.json()) as {'success'?: boolean; 'error-codes'?: string[]}
+    if (!result.success) console.warn('Turnstile rejected a quote form', result['error-codes'])
+    return Boolean(result.success)
+  } catch (err) {
+    // If Cloudflare can't be reached, let the request through rather than lose a customer.
+    console.error('Turnstile check failed', err)
+    return true
+  }
+}
+
 const clean = (v: FormDataEntryValue | null, max = 200) =>
   String(v ?? '')
     .trim()
@@ -14,6 +37,21 @@ const clean = (v: FormDataEntryValue | null, max = 200) =>
 export async function submitQuote(_prev: QuoteState, formData: FormData): Promise<QuoteState> {
   // Honeypot: real visitors never fill this hidden field.
   if (clean(formData.get('company'))) return {status: 'success'}
+
+  // Time check: the form records when it appeared. Bots post within a second or two.
+  const startedAt = Number(formData.get('startedAt'))
+  const elapsed = Date.now() - startedAt
+  if (!startedAt || elapsed < MIN_FILL_MS) {
+    return {status: 'error', message: 'That was quick! Please check your details and try again.'}
+  }
+
+  // Cloudflare Turnstile, when its keys are set.
+  if (!(await passesTurnstile(clean(formData.get('cf-turnstile-response'), 4096)))) {
+    return {
+      status: 'error',
+      message: 'We couldn’t confirm you’re not a bot. Please try again, or call or text us.',
+    }
+  }
 
   const data = {
     name: clean(formData.get('name')),
