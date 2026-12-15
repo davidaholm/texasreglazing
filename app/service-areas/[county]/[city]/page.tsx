@@ -22,12 +22,13 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     getSettings(false),
   ])
   if (!data) return {}
-  // WordPress format: "San Antonio, TX Bathtub Refinishing and Tile Refinishing | Texas Reglazing"
   return buildMetadata({
     path: `/service-areas/${county}/${city}/`,
     seo: data.seo,
     title: data.name,
-    titleFormat: (t, suffix) => `${t}, TX ${suffix}`,
+    // "Bathtub Refinishing Austin, TX | Texas Reglazing"
+    titleFormat: (t) =>
+      `Bathtub Refinishing ${t}, TX | ${settings?.businessName || 'Texas Reglazing'}`,
     description: fillArea(template?.areaDescription, data.name ?? ''),
     settings,
   })
