@@ -25,6 +25,13 @@ async function passesTurnstile(token: string): Promise<boolean> {
   }
 }
 
+/** "Jane Smith via Texas Reglazing <quotes@…>" from the configured From address and the visitor's name. */
+function fromWithName(configured: string, name: string): string {
+  const address = configured.match(/<([^>]+)>/)?.[1] ?? configured.trim()
+  const safeName = name.replace(/["<>\r\n\\]/g, '').trim()
+  return safeName ? `"${safeName} via Texas Reglazing" <${address}>` : configured
+}
+
 const clean = (v: FormDataEntryValue | null, max = 200) =>
   String(v ?? '')
     .trim()
@@ -92,7 +99,12 @@ export async function submitQuote(_prev: QuoteState, formData: FormData): Promis
     method: 'POST',
     headers: {'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json'},
     body: JSON.stringify({
-      from: process.env.QUOTE_FROM_EMAIL || 'Texas Reglazing Website <quotes@texasreglazing.com>',
+      // The address must be on the domain verified in Resend, so the visitor's name goes in the
+      // display name ("Jane Smith via Texas Reglazing") and their email in Reply-To.
+      from: fromWithName(
+        process.env.QUOTE_FROM_EMAIL || 'Texas Reglazing Website <quotes@texasreglazing.com>',
+        data.name,
+      ),
       to: to.split(',').map((s) => s.trim()),
       reply_to: data.email || undefined,
       subject: `Quote request: ${data.service || 'refinishing'} in ${data.town || 'unknown town'} (${data.name})`,
