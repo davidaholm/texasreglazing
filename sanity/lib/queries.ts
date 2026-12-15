@@ -3,7 +3,8 @@ import {defineQuery} from 'next-sanity'
 /** Builds the public path of any routable document. Keep in sync with app/ routes. */
 const pathOf = (ref: string) => /* groq */ `select(
   ${ref}._type == "homePage" => "/",
-  ${ref}._type in ["page", "service"] => "/" + ${ref}.slug.current + "/",
+  ${ref}._type == "page" => "/" + ${ref}.slug.current + "/",
+  ${ref}._type == "service" => "/services/" + ${ref}.slug.current + "/",
   ${ref}._type == "review" => "/review/" + ${ref}.slug.current + "/",
   ${ref}._type == "county" => "/service-areas/" + ${ref}.slug.current + "/",
   ${ref}._type == "city" => "/service-areas/" + ${ref}.county->slug.current + "/" + ${ref}.slug.current + "/"
@@ -156,7 +157,11 @@ export const areaTemplateQuery = defineQuery(`*[_type == "settings" && _id == "s
 // Lists for static generation and the sitemap -------------------------------
 
 export const rootSlugsQuery = defineQuery(
-  `*[_type in ["page", "service"] && defined(slug.current) && slug.current != "service-areas"]{"slug": slug.current}`,
+  `*[_type == "page" && defined(slug.current) && slug.current != "service-areas"]{"slug": slug.current}`,
+)
+
+export const serviceSlugsQuery = defineQuery(
+  `*[_type == "service" && defined(slug.current)]{"slug": slug.current}`,
 )
 export const reviewSlugsQuery = defineQuery(
   `*[_type == "review" && defined(slug.current)]{"slug": slug.current}`,

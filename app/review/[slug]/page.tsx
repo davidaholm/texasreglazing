@@ -123,7 +123,7 @@ export default async function ReviewPage({params}: Props) {
               {review.services?.map((s) => (
                 <Link
                   key={s.slug}
-                  href={`/${s.slug}/`}
+                  href={`/services/${s.slug}/`}
                   className="rounded-full bg-navy-50 px-4 py-2 text-sm font-medium text-navy-700 hover:bg-navy-100"
                 >
                   {s.name}

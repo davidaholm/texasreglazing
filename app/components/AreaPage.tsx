@@ -131,7 +131,7 @@ export default function AreaPage({
                 <div className="p-6">
                   <h2 className="text-xl font-semibold">
                     {s.slug ? (
-                      <Link href={`/${s.slug}/`} className="hover:text-navy-600">
+                      <Link href={`/services/${s.slug}/`} className="hover:text-navy-600">
                         {fillArea(s.heading, area)}
                       </Link>
                     ) : (

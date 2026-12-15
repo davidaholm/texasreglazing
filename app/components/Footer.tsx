@@ -25,7 +25,7 @@ export default function Footer({settings}: {settings: Settings | null}) {
           <ul className="mt-4 space-y-2">
             {settings?.services?.map((s) => (
               <li key={s.slug}>
-                <Link href={`/${s.slug}/`} className="hover:text-white">
+                <Link href={`/services/${s.slug}/`} className="hover:text-white">
                   {s.name}
                 </Link>
               </li>

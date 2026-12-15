@@ -13,7 +13,7 @@ export type ServiceCardValue = {
 export default function ServiceCard({service}: {service: ServiceCardValue}) {
   return (
     <Link
-      href={`/${service.slug}/`}
+      href={`/services/${service.slug}/`}
       className="group relative flex min-h-80 flex-col justify-end overflow-hidden rounded-3xl bg-navy-900 p-6 text-white shadow-card"
     >
       {service.cardImage?.asset && (

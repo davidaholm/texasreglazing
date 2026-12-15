@@ -35,12 +35,23 @@ async function sanityRedirects() {
     const rows = await client.fetch<{source: string; destination: string; permanent?: boolean}[]>(
       `*[_type == "redirect" && defined(source) && defined(destination)]{source, destination, permanent}`,
     )
+    // Service pages moved from /<slug>/ (the WordPress URLs) to /services/<slug>/.
+    const services = await client.fetch<string[]>(
+      `*[_type == "service" && defined(slug.current)].slug.current`,
+    )
     // Next.js matches redirect sources without the trailing slash.
-    return rows.map((r) => ({
-      source: r.source.length > 1 ? r.source.replace(/\/$/, '') : r.source,
-      destination: r.destination,
-      permanent: r.permanent !== false,
-    }))
+    return [
+      ...services.map((slug) => ({
+        source: `/${slug}`,
+        destination: `/services/${slug}/`,
+        permanent: true,
+      })),
+      ...rows.map((r) => ({
+        source: r.source.length > 1 ? r.source.replace(/\/$/, '') : r.source,
+        destination: r.destination,
+        permanent: r.permanent !== false,
+      })),
+    ]
   } catch (err) {
     console.warn('Could not load redirects from Sanity', err)
     return []
