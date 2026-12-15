@@ -12,6 +12,7 @@ import DraftModeToast from '@/app/components/DraftModeToast'
 import Footer from '@/app/components/Footer'
 import GoogleAnalytics from '@/app/components/GoogleAnalytics'
 import Header from '@/app/components/Header'
+import ScrollToTop from '@/app/components/ScrollToTop'
 import JsonLd, {siteJsonLd} from '@/app/components/JsonLd'
 import {getSettings} from '@/sanity/lib/fetch'
 import {SanityLive} from '@/sanity/lib/live'
@@ -65,7 +66,11 @@ export default async function RootLayout({children}: LayoutProps<'/'>) {
   const settings = await getSettings()
 
   return (
-    <html lang="en-US" className={`${inter.variable} ${rubik.variable}`}>
+    <html
+      lang="en-US"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${rubik.variable}`}
+    >
       <body>
         <JsonLd data={siteJsonLd(await getSettings(false))} />
         {IS_LIVE_SITE && settings?.googleAnalyticsId && !isDraftMode && (
@@ -79,6 +84,7 @@ export default async function RootLayout({children}: LayoutProps<'/'>) {
           </>
         )}
         <SanityLive onError={handleError} />
+        <ScrollToTop />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
