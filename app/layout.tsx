@@ -10,6 +10,7 @@ import {Toaster} from 'sonner'
 import {handleError} from '@/app/client-utils'
 import DraftModeToast from '@/app/components/DraftModeToast'
 import Footer from '@/app/components/Footer'
+import GoogleAnalytics from '@/app/components/GoogleAnalytics'
 import Header from '@/app/components/Header'
 import JsonLd, {siteJsonLd} from '@/app/components/JsonLd'
 import {getSettings} from '@/sanity/lib/fetch'
@@ -38,8 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     icons: faviconIcons(settings?.favicon),
+    verification: settings?.googleSiteVerification
+      ? {google: settings.googleSiteVerification}
+      : undefined,
   }
 }
+
+/** Analytics only on the production site, so previews and local dev don't pollute the data. */
+const IS_LIVE_SITE =
+  process.env.NODE_ENV === 'production' &&
+  (process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'production' : true)
 
 export const viewport: Viewport = {themeColor: '#121e2d'}
 
@@ -59,6 +68,9 @@ export default async function RootLayout({children}: LayoutProps<'/'>) {
     <html lang="en-US" className={`${inter.variable} ${rubik.variable}`}>
       <body>
         <JsonLd data={siteJsonLd(await getSettings(false))} />
+        {IS_LIVE_SITE && settings?.googleAnalyticsId && !isDraftMode && (
+          <GoogleAnalytics id={settings.googleAnalyticsId} />
+        )}
         <Toaster />
         {isDraftMode && (
           <>

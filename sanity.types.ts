@@ -562,6 +562,8 @@ export type Settings = {
     _type: 'image'
   }
   siteUrl?: string
+  googleAnalyticsId?: string
+  googleSiteVerification?: string
 }
 
 export type SanityImageCrop = {
@@ -1007,6 +1009,8 @@ export type SettingsQueryResult = {
     _type: 'image'
   }
   siteUrl?: string
+  googleAnalyticsId?: string
+  googleSiteVerification?: string
   reviewStats: {
     count: number
     average: number
